@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduMerge — Admission Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #17171b;
+    --surface2: #1f1f25;
+    --border: #2a2a33;
+    --accent: #e8c547;
+    --accent2: #4f8ef7;
+    --accent3: #5be49b;
+    --danger: #f75f5f;
+    --text: #f0eff4;
+    --text2: #9997aa;
+    --text3: #5e5c70;
+    --radius: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+
+  /* Sidebar */
+  #sidebar{width:240px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;}
+  .logo{padding:24px 20px 16px;border-bottom:1px solid var(--border);}
+  .logo h1{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--accent);letter-spacing:.5px;}
+  .logo span{font-size:.72rem;color:var(--text3);font-weight:300;letter-spacing:1px;text-transform:uppercase;}
+  .nav-section{padding:12px 0;}
+  .nav-label{font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:8px 20px 4px;font-weight:500;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;font-size:.85rem;color:var(--text2);transition:.15s;border-left:3px solid transparent;}
+  .nav-item:hover{background:var(--surface2);color:var(--text);}
+  .nav-item.active{background:rgba(232,197,71,.08);color:var(--accent);border-left-color:var(--accent);}
+  .nav-item .icon{font-size:1rem;width:18px;text-align:center;}
+  .nav-badge{margin-left:auto;background:var(--accent);color:#000;font-size:.65rem;font-weight:600;padding:2px 6px;border-radius:20px;}
+  .role-badge{margin:auto 20px 20px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+  .role-badge .role-name{font-size:.75rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;}
+  .role-badge .role-user{font-size:.8rem;color:var(--text2);margin-top:2px;}
+  .role-switch{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;}
+  .role-btn{font-size:.65rem;padding:3px 7px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:.15s;}
+  .role-btn:hover,.role-btn.active{background:var(--accent);color:#000;border-color:var(--accent);}
+
+  /* Main */
+  #main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+  .topbar{padding:16px 28px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+  .topbar h2{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--text);}
+  .topbar .subtitle{font-size:.78rem;color:var(--text3);margin-top:2px;}
+  .content{padding:24px 28px;flex:1;}
+
+  /* Cards */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+  .card-title{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:500;margin-bottom:16px;}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .mb-16{margin-bottom:16px;}
+  .mb-24{margin-bottom:24px;}
+
+  /* Stat cards */
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+  .stat-card .stat-label{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);}
+  .stat-card .stat-val{font-size:2rem;font-family:'DM Serif Display',serif;margin:6px 0 4px;color:var(--text);}
+  .stat-card .stat-sub{font-size:.75rem;color:var(--text2);}
+  .stat-card.accent .stat-val{color:var(--accent);}
+  .stat-card.green .stat-val{color:var(--accent3);}
+  .stat-card.blue .stat-val{color:var(--accent2);}
+  .stat-card.red .stat-val{color:var(--danger);}
+
+  /* Forms */
+  .form-row{display:grid;gap:14px;margin-bottom:14px;}
+  .form-row.cols-2{grid-template-columns:1fr 1fr;}
+  .form-row.cols-3{grid-template-columns:1fr 1fr 1fr;}
+  .form-row.cols-1{grid-template-columns:1fr;}
+  .form-group label{display:block;font-size:.75rem;font-weight:500;color:var(--text2);margin-bottom:5px;letter-spacing:.3px;}
+  .form-group input,.form-group select,.form-group textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;transition:.15s;}
+  .form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,197,71,.1);}
+  .form-group select option{background:var(--surface2);}
+  .form-group input::placeholder{color:var(--text3);}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:7px;font-size:.82rem;font-weight:500;cursor:pointer;border:none;transition:.15s;font-family:'DM Sans',sans-serif;}
+  .btn-primary{background:var(--accent);color:#000;}
+  .btn-primary:hover{background:#f0ce55;}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+  .btn-secondary:hover{border-color:var(--text3);}
+  .btn-danger{background:rgba(247,95,95,.15);color:var(--danger);border:1px solid rgba(247,95,95,.3);}
+  .btn-success{background:rgba(91,228,155,.15);color:var(--accent3);border:1px solid rgba(91,228,155,.3);}
+  .btn-sm{padding:5px 12px;font-size:.75rem;}
+  .btn-group{display:flex;gap:8px;margin-top:16px;}
+
+  /* Tables */
+  .table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
+  table{width:100%;border-collapse:collapse;}
+  thead tr{background:var(--surface2);}
+  th{padding:10px 14px;font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);font-weight:500;text-align:left;}
+  td{padding:11px 14px;font-size:.82rem;color:var(--text2);border-top:1px solid var(--border);}
+  tr:hover td{background:var(--surface2);color:var(--text);}
+  .mono{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);}
+
+  /* Badges */
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.68rem;font-weight:600;letter-spacing:.3px;}
+  .badge-green{background:rgba(91,228,155,.15);color:var(--accent3);}
+  .badge-yellow{background:rgba(232,197,71,.15);color:var(--accent);}
+  .badge-red{background:rgba(247,95,95,.15);color:var(--danger);}
+  .badge-blue{background:rgba(79,142,247,.15);color:var(--accent2);}
+  .badge-gray{background:var(--surface2);color:var(--text3);}
+
+  /* Progress */
+  .progress-bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:6px;}
+  .progress-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+  .fill-green{background:var(--accent3);}
+  .fill-yellow{background:var(--accent);}
+  .fill-red{background:var(--danger);}
+
+  /* Sections */
+  .section{display:none;}
+  .section.active{display:block;animation:fadeIn .2s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Modals */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:90%;max-width:600px;max-height:90vh;overflow-y:auto;}
+  .modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-header h3{font-family:'DM Serif Display',serif;font-size:1.1rem;}
+  .modal-close{background:none;border:none;color:var(--text3);font-size:1.2rem;cursor:pointer;padding:4px;}
+  .modal-body{padding:24px;}
+  .modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+
+  /* Toast */
+  #toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+  .toast{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:.82rem;color:var(--text);min-width:220px;box-shadow:var(--shadow);animation:slideUp .2s ease;display:flex;align-items:center;gap:8px;}
+  .toast.success{border-left:3px solid var(--accent3);}
+  .toast.error{border-left:3px solid var(--danger);}
+  .toast.info{border-left:3px solid var(--accent2);}
+  @keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Search bar */
+  .search-bar{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;width:240px;}
+  .search-bar:focus{border-color:var(--accent);}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+
+  /* Quota bar */
+  .quota-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .quota-row:last-child{border-bottom:none;}
+  .quota-name{font-size:.8rem;font-weight:500;width:100px;color:var(--text);}
+  .quota-bar-wrap{flex:1;}
+  .quota-count{font-size:.78rem;color:var(--text2);width:80px;text-align:right;font-family:'JetBrains Mono',monospace;}
+
+  /* Steps */
+  .steps{display:flex;gap:0;margin-bottom:24px;}
+  .step{flex:1;text-align:center;position:relative;}
+  .step::after{content:'';position:absolute;top:15px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;}
+  .step:last-child::after{display:none;}
+  .step-dot{width:30px;height:30px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;margin:0 auto 6px;position:relative;z-index:1;}
+  .step.done .step-dot{background:var(--accent3);border-color:var(--accent3);color:#000;}
+  .step.active .step-dot{background:var(--accent);border-color:var(--accent);color:#000;}
+  .step-label{font-size:.68rem;color:var(--text3);}
+  .step.active .step-label{color:var(--accent);}
+
+  /* Alerts */
+  .alert{padding:12px 16px;border-radius:8px;font-size:.82rem;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .alert-info{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.3);color:var(--accent2);}
+  .alert-warn{background:rgba(232,197,71,.1);border:1px solid rgba(232,197,71,.3);color:var(--accent);}
+  .alert-success{background:rgba(91,228,155,.1);border:1px solid rgba(91,228,155,.3);color:var(--accent3);}
+  .alert-error{background:rgba(247,95,95,.1);border:1px solid rgba(247,95,95,.3);color:var(--danger);}
+
+  /* Admission number display */
+  .admission-number-box{background:var(--surface2);border:1px solid var(--accent);border-radius:10px;padding:16px 20px;text-align:center;margin:12px 0;}
+  .admission-number-box .label{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);}
+  .admission-number-box .number{font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--accent);font-weight:600;margin-top:6px;}
+
+  /* Misc */
+  .divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+  .text-sm{font-size:.8rem;color:var(--text2);}
+  .text-xs{font-size:.72rem;color:var(--text3);}
+  .flex{display:flex;align-items:center;gap:8px;}
+  .ml-auto{margin-left:auto;}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+  .empty-state .icon{font-size:2.5rem;margin-bottom:8px;}
+  .empty-state p{font-size:.85rem;}
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--text3);}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <div class="logo">
+    <h1>EduMerge</h1>
+    <span>Admission CRM</span>
+  </div>
+  <div id="nav-container"></div>
+  <div class="role-badge">
+    <div class="role-name" id="role-display">Admin</div>
+    <div class="role-user">System User</div>
+    <div class="role-switch">
+      <button class="role-btn active" onclick="switchRole('admin')">Admin</button>
+      <button class="role-btn" onclick="switchRole('officer')">Officer</button>
+      <button class="role-btn" onclick="switchRole('management')">Mgmt</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main id="main">
+  <div class="topbar">
+    <div>
+      <h2 id="page-title">Dashboard</h2>
+      <div class="subtitle" id="page-sub">Admission Management System</div>
+    </div>
+    <div class="flex" id="topbar-actions"></div>
+  </div>
+  <div class="content" id="content-area"></div>
+</main>
+
+<!-- Toast -->
+<div id="toast-container"></div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title">Modal</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let role = 'admin';
+let state = {
+  institutions: [],
+  campuses: [],
+  departments: [],
+  programs: [],
+  academicYears: [],
+  quotaMatrix: [], // {programId, quotaType, total, filled}
+  applicants: [],
+  admissions: [],
+};
+
+// ===== UTILS =====
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function toast(msg,type='info'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  const icons={info:'ℹ️',success:'✅',error:'❌',warn:'⚠️'};
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${icons[type]||'ℹ️'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+function save(){localStorage.setItem('ems_state',JSON.stringify(state));}
+function load(){const d=localStorage.getItem('ems_state');if(d)state=JSON.parse(d);}
+function confirm_dialog(msg,cb){
+  if(confirm(msg))cb();
+}
+
+// Admission number format: INST/YEAR/COURSETYPE/PROGRAM/QUOTA/SEQ
+function genAdmissionNumber(programId, quotaType){
+  const prog = state.programs.find(p=>p.id===programId);
+  if(!prog) return null;
+  const inst = state.institutions.find(i=>i.id===prog.institutionId);
+  const dept = state.departments.find(d=>d.id===prog.departmentId);
+  const year = state.academicYears.find(y=>y.id===prog.academicYearId);
+  const instCode = inst ? inst.code.toUpperCase() : 'INST';
+  const yearCode = year ? year.name.slice(0,4) : new Date().getFullYear();
+  const typeCode = prog.courseType || 'UG';
+  const deptCode = dept ? dept.code.toUpperCase() : 'DEPT';
+  const quotaCode = quotaType.toUpperCase().replace(/\s/g,'');
+  const seq = String(state.admissions.filter(a=>a.programId===programId&&a.quotaType===quotaType).length+1).padStart(4,'0');
+  return `${instCode}/${yearCode}/${typeCode}/${deptCode}/${quotaCode}/${seq}`;
+}
+
+function getQuota(programId, quotaType){
+  return state.quotaMatrix.find(q=>q.programId===programId&&q.quotaType===quotaType);
+}
+function quotaAvailable(programId, quotaType){
+  const q=getQuota(programId,quotaType);
+  if(!q) return false;
+  return q.filled < q.total;
+}
+function totalIntake(programId){
+  return state.quotaMatrix.filter(q=>q.programId===programId).reduce((s,q)=>s+q.total,0);
+}
+function totalFilled(programId){
+  return state.quotaMatrix.filter(q=>q.programId===programId).reduce((s,q)=>s+q.filled,0);
+}
+
+// ===== NAVIGATION =====
+const navConfig = {
+  admin: [
+    {label:'Overview', items:[
+      {id:'dashboard',icon:'📊',label:'Dashboard'},
+    ]},
+    {label:'Master Setup', items:[
+      {id:'institutions',icon:'🏛️',label:'Institutions'},
+      {id:'campuses',icon:'🏫',label:'Campuses'},
+      {id:'departments',icon:'📁',label:'Departments'},
+      {id:'programs',icon:'📋',label:'Programs'},
+      {id:'academic-years',icon:'📅',label:'Academic Years'},
+      {id:'seat-matrix',icon:'🪑',label:'Seat Matrix & Quotas'},
+    ]},
+    {label:'Admissions', items:[
+      {id:'applicants',icon:'👤',label:'Applicants'},
+      {id:'allocate',icon:'🔑',label:'Seat Allocation'},
+      {id:'confirm',icon:'✅',label:'Confirmations'},
+    ]},
+  ],
+  officer: [
+    {label:'Overview', items:[{id:'dashboard',icon:'📊',label:'Dashboard'}]},
+    {label:'Admissions', items:[
+      {id:'applicants',icon:'👤',label:'Applicants'},
+      {id:'allocate',icon:'🔑',label:'Seat Allocation'},
+      {id:'confirm',icon:'✅',label:'Confirmations'},
+    ]},
+  ],
+  management: [
+    {label:'Overview', items:[{id:'dashboard',icon:'📊',label:'Dashboard'}]},
+  ],
+};
+
+let currentSection = 'dashboard';
+
+function buildNav(){
+  const cfg = navConfig[role];
+  let html='';
+  cfg.forEach(group=>{
+    html+=`<div class="nav-section"><div class="nav-label">${group.label}</div>`;
+    group.items.forEach(item=>{
+      html+=`<div class="nav-item ${currentSection===item.id?'active':''}" onclick="navigate('${item.id}')">
+        <span class="icon">${item.icon}</span>${item.label}
+      </div>`;
+    });
+    html+='</div>';
+  });
+  document.getElementById('nav-container').innerHTML=html;
+}
+
+function navigate(section){
+  currentSection=section;
+  buildNav();
+  renderSection(section);
+}
+
+function switchRole(r){
+  role=r;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('role-display').textContent={admin:'Admin',officer:'Admission Officer',management:'Management'}[r];
+  currentSection='dashboard';
+  buildNav();
+  renderSection('dashboard');
+}
+
+// ===== RENDER DISPATCHER =====
+const titles = {
+  dashboard:'Dashboard', institutions:'Institutions', campuses:'Campuses',
+  departments:'Departments', programs:'Programs', 'academic-years':'Academic Years',
+  'seat-matrix':'Seat Matrix & Quotas', applicants:'Applicants',
+  allocate:'Seat Allocation', confirm:'Admission Confirmations',
+};
+
+function renderSection(sec){
+  document.getElementById('page-title').textContent = titles[sec]||sec;
+  document.getElementById('topbar-actions').innerHTML='';
+  const fn = {
+    dashboard: renderDashboard,
+    institutions: renderInstitutions,
+    campuses: renderCampuses,
+    departments: renderDepartments,
+    programs: renderPrograms,
+    'academic-years': renderAcademicYears,
+    'seat-matrix': renderSeatMatrix,
+    applicants: renderApplicants,
+    allocate: renderAllocate,
+    confirm: renderConfirmations,
+  }[sec];
+  if(fn) fn();
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const totalApplicants = state.applicants.length;
+  const admitted = state.admissions.length;
+  const feePending = state.admissions.filter(a=>a.feeStatus!=='Paid').length;
+  const docsPending = state.applicants.filter(a=>a.docStatus==='Pending').length;
+
+  let totalSeats=0, filledSeats=0;
+  state.quotaMatrix.forEach(q=>{totalSeats+=q.total;filledSeats+=q.filled;});
+
+  let quotaHtml='';
+  ['KCET','COMEDK','Management'].forEach(qt=>{
+    const qs=state.quotaMatrix.filter(q=>q.quotaType===qt);
+    const t=qs.reduce((s,q)=>s+q.total,0);
+    const f=qs.reduce((s,q)=>s+q.filled,0);
+    const pct=t>0?Math.round(f/t*100):0;
+    const cls=pct>85?'fill-red':pct>50?'fill-yellow':'fill-green';
+    quotaHtml+=`<div class="quota-row">
+      <div class="quota-name">${qt}</div>
+      <div class="quota-bar-wrap">
+        <div class="progress-bar"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div>
+      </div>
+      <div class="quota-count">${f}/${t}</div>
+    </div>`;
+  });
+
+  // Recent admissions
+  let recentHtml='';
+  const recent = state.admissions.slice(-5).reverse();
+  if(recent.length===0) recentHtml=`<div class="empty-state"><div class="icon">📭</div><p>No admissions yet</p></div>`;
+  else recent.forEach(a=>{
+    const ap=state.applicants.find(x=>x.id===a.applicantId);
+    const prog=state.programs.find(p=>p.id===a.programId);
+    recentHtml+=`<tr>
+      <td><span class="mono">${a.admissionNumber||'—'}</span></td>
+      <td>${ap?ap.name:'—'}</td>
+      <td>${prog?prog.name:'—'}</td>
+      <td><span class="badge badge-${a.quotaType==='Management'?'blue':a.quotaType==='KCET'?'green':'yellow'}">${a.quotaType}</span></td>
+      <td><span class="badge badge-${a.feeStatus==='Paid'?'green':'red'}">${a.feeStatus}</span></td>
+    </tr>`;
+  });
+
+  // Pending documents
+  let pendingDocHtml='';
+  const pendingDocs=state.applicants.filter(a=>a.docStatus==='Pending').slice(0,5);
+  if(pendingDocs.length===0) pendingDocHtml=`<div class="empty-state"><div class="icon">✅</div><p>All documents verified</p></div>`;
+  else pendingDocs.forEach(a=>{
+    pendingDocHtml+=`<tr><td>${a.name}</td><td>${a.quotaType||'—'}</td><td><span class="badge badge-red">Pending</span></td></tr>`;
+  });
+
+  document.getElementById('content-area').innerHTML=`
+    <div class="grid-4 mb-24">
+      <div class="stat-card accent"><div class="stat-label">Total Intake</div><div class="stat-val">${totalSeats}</div><div class="stat-sub">Across all programs</div></div>
+      <div class="stat-card green"><div class="stat-label">Admitted</div><div class="stat-val">${filledSeats}</div><div class="stat-sub">${totalSeats>0?Math.round(filledSeats/totalSeats*100):0}% of intake</div></div>
+      <div class="stat-card red"><div class="stat-label">Fee Pending</div><div class="stat-val">${feePending}</div><div class="stat-sub">Awaiting payment</div></div>
+      <div class="stat-card blue"><div class="stat-label">Docs Pending</div><div class="stat-val">${docsPending}</div><div class="stat-sub">Needs verification</div></div>
+    </div>
+    <div class="grid-2 mb-24">
+      <div class="card">
+        <div class="card-title">Quota Filling Status</div>
+        ${quotaHtml||'<div class="empty-state"><div class="icon">🪑</div><p>No quotas configured</p></div>'}
+      </div>
+      <div class="card">
+        <div class="card-title">Program-wise Seats</div>
+        ${state.programs.length===0?'<div class="empty-state"><div class="icon">📋</div><p>No programs configured</p></div>':
+          state.programs.slice(0,5).map(p=>{
+            const t=totalIntake(p.id), f=totalFilled(p.id);
+            const pct=t>0?Math.round(f/t*100):0;
+            const cls=pct>85?'fill-red':pct>50?'fill-yellow':'fill-green';
+            return `<div class="quota-row">
+              <div class="quota-name" style="width:120px">${p.name}</div>
+              <div class="quota-bar-wrap"><div class="progress-bar"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div></div>
+              <div class="quota-count">${f}/${t}</div>
+            </div>`;
+          }).join('')
+        }
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Recent Admissions</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Adm. No.</th><th>Name</th><th>Program</th><th>Quota</th><th>Fee</th></tr></thead>
+          <tbody>${recentHtml}</tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pending Documents</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Quota</th><th>Status</th></tr></thead>
+          <tbody>${pendingDocHtml}</tbody></table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== MASTER: INSTITUTIONS =====
+function renderInstitutions(){
+  if(role!=='admin'){document.getElementById('content-area').innerHTML=`<div class="alert alert-error">🚫 Access denied.</div>`;return;}
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="openInstitutionModal()">+ Add Institution</button>`;
+  let rows='';
+  if(state.institutions.length===0) rows=`<tr><td colspan="5"><div class="empty-state"><div class="icon">🏛️</div><p>No institutions added yet</p></div></td></tr>`;
+  else state.institutions.forEach(i=>{
+    rows+=`<tr>
+      <td><strong>${i.name}</strong></td>
+      <td class="mono">${i.code}</td>
+      <td>${i.type}</td>
+      <td>${i.city}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="openInstitutionModal('${i.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('institutions','${i.id}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById('content-area').innerHTML=`
+    <div class="card">
+      <div class="card-title">All Institutions (${state.institutions.length})</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Code</th><th>Type</th><th>City</th><th>Actions</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function openInstitutionModal(id){
+  const inst = id ? state.institutions.find(i=>i.id===id) : null;
+  openModal(inst?'Edit Institution':'Add Institution',`
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Institution Name*</label><input id="f-iname" value="${inst?inst.name:''}" placeholder="e.g. RV College of Engineering"></div>
+      <div class="form-group"><label>Short Code*</label><input id="f-icode" value="${inst?inst.code:''}" placeholder="e.g. RVCE"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Type</label><select id="f-itype">
+        ${['University','Autonomous College','Deemed University','Affiliated College'].map(t=>`<option ${inst&&inst.type===t?'selected':''}>${t}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>City</label><input id="f-icity" value="${inst?inst.city:''}" placeholder="Bengaluru"></div>
+    </div>
+    <div class="form-row cols-1">
+      <div class="form-group"><label>Address</label><input id="f-iaddr" value="${inst?inst.address:''}" placeholder="Full address"></div>
+    </div>
+  `,[
+    {label:inst?'Save Changes':'Add Institution',cls:'btn-primary',fn:()=>{
+      const name=v('f-iname'),code=v('f-icode');
+      if(!name||!code){toast('Name and Code are required','error');return;}
+      if(inst){Object.assign(inst,{name,code,type:v('f-itype'),city:v('f-icity'),address:v('f-iaddr')});}
+      else{state.institutions.push({id:uid(),name,code,type:v('f-itype'),city:v('f-icity'),address:v('f-iaddr')});}
+      save();closeModal();renderInstitutions();toast(inst?'Institution updated':'Institution added','success');
+    }}
+  ]);
+}
+
+// ===== MASTER: CAMPUSES =====
+function renderCampuses(){
+  if(role!=='admin'){document.getElementById('content-area').innerHTML=`<div class="alert alert-error">🚫 Access denied.</div>`;return;}
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="openCampusModal()">+ Add Campus</button>`;
+  let rows='';
+  if(state.campuses.length===0) rows=`<tr><td colspan="4"><div class="empty-state"><div class="icon">🏫</div><p>No campuses added</p></div></td></tr>`;
+  else state.campuses.forEach(c=>{
+    const inst=state.institutions.find(i=>i.id===c.institutionId);
+    rows+=`<tr>
+      <td>${c.name}</td>
+      <td>${inst?inst.name:'—'}</td>
+      <td>${c.city}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="openCampusModal('${c.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('campuses','${c.id}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById('content-area').innerHTML=`
+    <div class="card">
+      <div class="card-title">All Campuses (${state.campuses.length})</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Campus Name</th><th>Institution</th><th>City</th><th>Actions</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+}
+function openCampusModal(id){
+  const c=id?state.campuses.find(x=>x.id===id):null;
+  openModal(c?'Edit Campus':'Add Campus',`
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Campus Name*</label><input id="f-cname" value="${c?c.name:''}" placeholder="Main Campus"></div>
+      <div class="form-group"><label>Institution*</label><select id="f-cinst">
+        ${state.institutions.map(i=>`<option value="${i.id}" ${c&&c.institutionId===i.id?'selected':''}>${i.name}</option>`).join('')||'<option value="">-- Add institution first --</option>'}
+      </select></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>City</label><input id="f-ccity" value="${c?c.city:''}" placeholder="City"></div>
+      <div class="form-group"><label>Pincode</label><input id="f-cpin" value="${c?c.pincode:''}" placeholder="560001"></div>
+    </div>
+  `,[{label:c?'Save':'Add Campus',cls:'btn-primary',fn:()=>{
+    const name=v('f-cname'),instId=v('f-cinst');
+    if(!name||!instId){toast('Name and Institution required','error');return;}
+    if(c)Object.assign(c,{name,institutionId:instId,city:v('f-ccity'),pincode:v('f-cpin')});
+    else state.campuses.push({id:uid(),name,institutionId:instId,city:v('f-ccity'),pincode:v('f-cpin')});
+    save();closeModal();renderCampuses();toast(c?'Campus updated':'Campus added','success');
+  }}]);
+}
+
+// ===== MASTER: DEPARTMENTS =====
+function renderDepartments(){
+  if(role!=='admin'){document.getElementById('content-area').innerHTML=`<div class="alert alert-error">🚫 Access denied.</div>`;return;}
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="openDeptModal()">+ Add Department</button>`;
+  let rows='';
+  if(state.departments.length===0) rows=`<tr><td colspan="5"><div class="empty-state"><div class="icon">📁</div><p>No departments added</p></div></td></tr>`;
+  else state.departments.forEach(d=>{
+    const inst=state.institutions.find(i=>i.id===d.institutionId);
+    rows+=`<tr>
+      <td>${d.name}</td><td class="mono">${d.code}</td><td>${inst?inst.name:'—'}</td><td>${d.head||'—'}</td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="openDeptModal('${d.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('departments','${d.id}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById('content-area').innerHTML=`
+    <div class="card"><div class="card-title">All Departments (${state.departments.length})</div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Code</th><th>Institution</th><th>Head</th><th>Actions</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
+}
+function openDeptModal(id){
+  const d=id?state.departments.find(x=>x.id===id):null;
+  openModal(d?'Edit Department':'Add Department',`
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Department Name*</label><input id="f-dname" value="${d?d.name:''}" placeholder="Computer Science"></div>
+      <div class="form-group"><label>Short Code*</label><input id="f-dcode" value="${d?d.code:''}" placeholder="CSE"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Institution*</label><select id="f-dinst">
+        ${state.institutions.map(i=>`<option value="${i.id}" ${d&&d.institutionId===i.id?'selected':''}>${i.name}</option>`).join('')||'<option value="">-- Add institution first --</option>'}
+      </select></div>
+      <div class="form-group"><label>Department Head</label><input id="f-dhead" value="${d?d.head:''}" placeholder="Dr. Name"></div>
+    </div>
+  `,[{label:d?'Save':'Add Department',cls:'btn-primary',fn:()=>{
+    const name=v('f-dname'),code=v('f-dcode'),instId=v('f-dinst');
+    if(!name||!code||!instId){toast('Name, Code and Institution required','error');return;}
+    if(d)Object.assign(d,{name,code,institutionId:instId,head:v('f-dhead')});
+    else state.departments.push({id:uid(),name,code,institutionId:instId,head:v('f-dhead')});
+    save();closeModal();renderDepartments();toast(d?'Department updated':'Department added','success');
+  }}]);
+}
+
+// ===== MASTER: ACADEMIC YEARS =====
+function renderAcademicYears(){
+  if(role!=='admin'){document.getElementById('content-area').innerHTML=`<div class="alert alert-error">🚫 Access denied.</div>`;return;}
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="openYearModal()">+ Add Year</button>`;
+  let rows='';
+  if(state.academicYears.length===0) rows=`<tr><td colspan="4"><div class="empty-state"><div class="icon">📅</div><p>No academic years added</p></div></td></tr>`;
+  else state.academicYears.forEach(y=>{
+    rows+=`<tr>
+      <td>${y.name}</td><td>${y.startDate}</td><td>${y.endDate}</td>
+      <td><span class="badge ${y.active?'badge-green':'badge-gray'}">${y.active?'Active':'Inactive'}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="openYearModal('${y.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('academicYears','${y.id}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById('content-area').innerHTML=`
+    <div class="card"><div class="card-title">Academic Years</div>
+    <div class="table-wrap"><table><thead><tr><th>Year</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
+}
+function openYearModal(id){
+  const y=id?state.academicYears.find(x=>x.id===id):null;
+  openModal(y?'Edit Academic Year':'Add Academic Year',`
+    <div class="form-row cols-1">
+      <div class="form-group"><label>Year Name*</label><input id="f-yname" value="${y?y.name:''}" placeholder="2025-26"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Start Date</label><input id="f-ystart" type="date" value="${y?y.startDate:''}"></div>
+      <div class="form-group"><label>End Date</label><input id="f-yend" type="date" value="${y?y.endDate:''}"></div>
+    </div>
+    <div class="form-row cols-1">
+      <div class="form-group"><label>Status</label><select id="f-yactive">
+        <option value="1" ${!y||y.active?'selected':''}>Active</option>
+        <option value="0" ${y&&!y.active?'selected':''}>Inactive</option>
+      </select></div>
+    </div>
+  `,[{label:y?'Save':'Add Year',cls:'btn-primary',fn:()=>{
+    const name=v('f-yname');
+    if(!name){toast('Year name required','error');return;}
+    const active=v('f-yactive')==='1';
+    if(y)Object.assign(y,{name,startDate:v('f-ystart'),endDate:v('f-yend'),active});
+    else state.academicYears.push({id:uid(),name,startDate:v('f-ystart'),endDate:v('f-yend'),active});
+    save();closeModal();renderAcademicYears();toast('Academic year saved','success');
+  }}]);
+}
+
+// ===== MASTER: PROGRAMS =====
+function renderPrograms(){
+  if(role!=='admin'){document.getElementById('content-area').innerHTML=`<div class="alert alert-error">🚫 Access denied.</div>`;return;}
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="openProgramModal()">+ Add Program</button>`;
+  let rows='';
+  if(state.programs.length===0) rows=`<tr><td colspan="7"><div class="empty-state"><div class="icon">📋</div><p>No programs added</p></div></td></tr>`;
+  else state.programs.forEach(p=>{
+    const dept=state.departments.find(d=>d.id===p.departmentId);
+    const inst=state.institutions.find(i=>i.id===p.institutionId);
+    const t=totalIntake(p.id),f=totalFilled(p.id);
+    rows+=`<tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${dept?dept.name:'—'}</td>
+      <td>${inst?inst.name:'—'}</td>
+      <td><span class="badge badge-blue">${p.courseType}</span></td>
+      <td><span class="badge badge-gray">${p.entryType}</span></td>
+      <td><span class="${f>=t&&t>0?'badge-red':''} badge">${f}/${t}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="openProgramModal('${p.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('programs','${p.id}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById('content-area').innerHTML=`
+    <div class="card"><div class="card-title">All Programs (${state.programs.length})</div>
+    <div class="table-wrap"><table><thead><tr><th>Program</th><th>Department</th><th>Institution</th><th>Type</th><th>Entry</th><th>Seats</th><th>Actions</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
+}
+function openProgramModal(id){
+  const p=id?state.programs.find(x=>x.id===id):null;
+  openModal(p?'Edit Program':'Add Program',`
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Program Name*</label><input id="f-pname" value="${p?p.name:''}" placeholder="B.Tech Computer Science"></div>
+      <div class="form-group"><label>Institution*</label><select id="f-pinst" onchange="filterDeptsByInst()">
+        <option value="">Select...</option>
+        ${state.institutions.map(i=>`<option value="${i.id}" ${p&&p.institutionId===i.id?'selected':''}>${i.name}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Department*</label><select id="f-pdept">
+        ${state.departments.map(d=>`<option value="${d.id}" ${p&&p.departmentId===d.id?'selected':''}>${d.name}</option>`).join('')||'<option value="">—</option>'}
+      </select></div>
+      <div class="form-group"><label>Academic Year*</label><select id="f-pyear">
+        <option value="">Select...</option>
+        ${state.academicYears.map(y=>`<option value="${y.id}" ${p&&p.academicYearId===y.id?'selected':''}>${y.name}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label>Course Type</label><select id="f-pctype">
+        ${['UG','PG','PhD'].map(t=>`<option ${p&&p.courseType===t?'selected':''}>${t}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Entry Type</label><select id="f-pentry">
+        ${['Regular','Lateral'].map(t=>`<option ${p&&p.entryType===t?'selected':''}>${t}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Duration (Years)</label><input id="f-pdur" type="number" value="${p?p.duration:4}" min="1" max="6"></div>
+    </div>
+  `,[{label:p?'Save':'Add Program',cls:'btn-primary',fn:()=>{
+    const name=v('f-pname'),instId=v('f-pinst'),deptId=v('f-pdept'),yearId=v('f-pyear');
+    if(!name||!instId||!deptId||!yearId){toast('All required fields must be filled','error');return;}
+    if(p)Object.assign(p,{name,institutionId:instId,departmentId:deptId,academicYearId:yearId,courseType:v('f-pctype'),entryType:v('f-pentry'),duration:v('f-pdur')});
+    else state.programs.push({id:uid(),name,institutionId:instId,departmentId:deptId,academicYearId:yearId,courseType:v('f-pctype'),entryType:v('f-pentry'),duration:v('f-pdur')});
+    save();closeModal();renderPrograms();toast(p?'Program updated':'Program added','success');
+  }}]);
+}
+
+// ===== SEAT MATRIX =====
+function renderSeatMatrix(){
+  if(role!=='admin'){document.getElementById('content-area').innerHTML=`<div class="alert alert-error">🚫 Access denied.</div>`;return;}
+  let html='';
+  if(state.programs.length===0){
+    html=`<div class="alert alert-warn">⚠️ No programs configured. Add programs first.</div>`;
+  } else {
+    state.programs.forEach(p=>{
+      const quotas=state.quotaMatrix.filter(q=>q.programId===p.id);
+      const totalQ=quotas.reduce((s,q)=>s+q.total,0);
+      const totalF=quotas.reduce((s,q)=>s+q.filled,0);
+      const dept=state.departments.find(d=>d.id===p.departmentId);
+
+      let quotaRows=quotas.map(q=>{
+        const pct=q.total>0?Math.round(q.filled/q.total*100):0;
+        const cls=pct>85?'fill-red':pct>50?'fill-yellow':'fill-green';
+        return `<tr>
+          <td>${q.quotaType}</td>
+          <td><input type="number" class="quota-input" min="0" value="${q.total}" onchange="updateQuota('${q.id}','total',this.value,'${p.id}')" style="width:70px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:4px 8px;color:var(--text);font-size:.82rem;"></td>
+          <td><span class="mono">${q.filled}</span></td>
+          <td>${q.total-q.filled}</td>
+          <td><div class="progress-bar" style="width:80px"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div></td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteQuota('${q.id}','${p.id}')">Remove</button></td>
+        </tr>`;
+      }).join('');
+
+      const validation = totalQ > 0 ? 
+        `<span class="badge ${totalQ===parseInt(p.intake||totalQ)?'badge-green':'badge-red'}">${totalQ} total seats configured</span>` :
+        `<span class="badge badge-gray">No quotas set</span>`;
+
+      html+=`<div class="card mb-16">
+        <div class="flex mb-16">
+          <div>
+            <strong>${p.name}</strong>
+            <span class="text-xs" style="margin-left:8px">${dept?dept.name:''} · ${p.courseType} · ${p.entryType}</span>
+          </div>
+          <div class="ml-auto flex" style="gap:8px;align-items:center">
+            ${validation}
+            <div class="form-group" style="margin:0;display:flex;align-items:center;gap:8px">
+              <label style="white-space:nowrap;font-size:.75rem;color:var(--text2);">Add Quota:</label>
+              <select id="qt-${p.id}" style="background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:5px 8px;color:var(--text);font-size:.8rem;">
+                <option>KCET</option><option>COMEDK</option><option>Management</option><option>NRI</option><option>SNQ</option>
+              </select>
+              <input type="number" id="qn-${p.id}" placeholder="Seats" min="1" style="width:70px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:5px 8px;color:var(--text);font-size:.8rem;">
+              <button class="btn btn-sm btn-primary" onclick="addQuota('${p.id}')">+ Add</button>
+            </div>
+          </div>
+        </div>
+        ${quotaRows?`<div class="table-wrap"><table>
+          <thead><tr><th>Quota Type</th><th>Total Seats</th><th>Filled</th><th>Remaining</th><th>Fill Rate</th><th>Action</th></tr></thead>
+          <tbody>${quotaRows}</tbody>
+        </table></div>`:'<div class="empty-state" style="padding:16px"><p>No quotas configured for this program</p></div>'}
+      </div>`;
+    });
+  }
+  document.getElementById('content-area').innerHTML=html;
+}
+
+function addQuota(programId){
+  const qt=document.getElementById(`qt-${programId}`).value;
+  const seats=parseInt(document.getElementById(`qn-${programId}`).value);
+  if(!seats||seats<1){toast('Enter valid seat count','error');return;}
+  const exists=state.quotaMatrix.find(q=>q.programId===programId&&q.quotaType===qt);
+  if(exists){toast('Quota type already exists for this program','error');return;}
+  state.quotaMatrix.push({id:uid(),programId,quotaType:qt,total:seats,filled:0});
+  save();renderSeatMatrix();toast(`${qt} quota added`,'success');
+}
+function updateQuota(qId,field,val,programId){
+  const q=state.quotaMatrix.find(x=>x.id===qId);
+  if(q){
+    const newVal=parseInt(val);
+    if(field==='total'&&newVal<q.filled){toast(`Cannot reduce below filled seats (${q.filled})`,'error');renderSeatMatrix();return;}
+    q[field]=newVal;
+    save();
+  }
+}
+function deleteQuota(qId,programId){
+  const q=state.quotaMatrix.find(x=>x.id===qId);
+  if(q&&q.filled>0){toast('Cannot remove quota with allocated seats','error');return;}
+  state.quotaMatrix=state.quotaMatrix.filter(x=>x.id!==qId);
+  save();renderSeatMatrix();toast('Quota removed','success');
+}
+
+// ===== APPLICANTS =====
+function renderApplicants(){
+  const canEdit = role==='admin'||role==='officer';
+  document.getElementById('topbar-actions').innerHTML=canEdit?`<button class="btn btn-primary" onclick="openApplicantModal()">+ New Applicant</button>`:'';
+
+  let search=document.getElementById('ap-search')?document.getElementById('ap-search').value:'';
+  let filtered=state.applicants.filter(a=>!search||a.name.toLowerCase().includes(search.toLowerCase())||a.email.toLowerCase().includes(search.toLowerCase()));
+
+  let rows='';
+  if(filtered.length===0) rows=`<tr><td colspan="8"><div class="empty-state"><div class="icon">👤</div><p>No applicants found</p></div></td></tr>`;
+  else filtered.forEach(a=>{
+    const prog=state.programs.find(p=>p.id===a.programId);
+    const adm=state.admissions.find(x=>x.applicantId===a.id);
+    rows+=`<tr>
+      <td><strong>${a.name}</strong><br><span class="text-xs">${a.email}</span></td>
+      <td>${a.mobile}</td>
+      <td>${prog?prog.name:'—'}</td>
+      <td><span class="badge badge-${a.quotaType==='Management'?'blue':a.quotaType==='KCET'?'green':'yellow'}">${a.quotaType||'—'}</span></td>
+      <td><span class="badge badge-${a.category==='GM'?'gray':'blue'}">${a.category}</span></td>
+      <td><span class="badge badge-${a.docStatus==='Verified'?'green':a.docStatus==='Submitted'?'yellow':'red'}">${a.docStatus}</span></td>
+      <td>${adm?`<span class="mono" style="font-size:.7rem">${adm.admissionNumber||'Pending'}</span>`:'<span class="badge badge-gray">Not admitted</span>'}</td>
+      <td>
+        ${canEdit?`<button class="btn btn-sm btn-secondary" onclick="openApplicantModal('${a.id}')">Edit</button> `:''}
+        ${canEdit?`<button class="btn btn-sm btn-secondary" onclick="viewApplicant('${a.id}')">View</button>`:''}
+      </td>
+    </tr>`;
+  });
+
+  document.getElementById('content-area').innerHTML=`
+    <div class="toolbar">
+      <input id="ap-search" class="search-bar" placeholder="🔍 Search by name or email..." oninput="renderApplicants()" value="${search}">
+      <span class="text-xs">${filtered.length} of ${state.applicants.length} applicants</span>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Applicant</th><th>Mobile</th><th>Program</th><th>Quota</th><th>Category</th><th>Documents</th><th>Admission</th><th>Actions</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+function openApplicantModal(id){
+  const a=id?state.applicants.find(x=>x.id===id):null;
+  openModal(a?'Edit Applicant':'New Applicant',`
+    <div class="alert alert-info">📋 Application Form — max 15 fields</div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Full Name*</label><input id="f-aname" value="${a?a.name:''}" placeholder="Full Name"></div>
+      <div class="form-group"><label>Date of Birth*</label><input id="f-adob" type="date" value="${a?a.dob:''}"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Email*</label><input id="f-aemail" type="email" value="${a?a.email:''}" placeholder="student@email.com"></div>
+      <div class="form-group"><label>Mobile*</label><input id="f-amobile" value="${a?a.mobile:''}" placeholder="10-digit mobile"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Gender</label><select id="f-agender">
+        ${['Male','Female','Other'].map(g=>`<option ${a&&a.gender===g?'selected':''}>${g}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Category*</label><select id="f-acat">
+        ${['GM','SC','ST','OBC','EWS'].map(c=>`<option ${a&&a.category===c?'selected':''}>${c}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Program*</label><select id="f-aprog">
+        <option value="">Select...</option>
+        ${state.programs.map(p=>`<option value="${p.id}" ${a&&a.programId===p.id?'selected':''}>${p.name}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Quota Type*</label><select id="f-aquota">
+        ${['KCET','COMEDK','Management','NRI','SNQ'].map(q=>`<option ${a&&a.quotaType===q?'selected':''}>${q}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Entry Type</label><select id="f-aentry">
+        ${['Regular','Lateral'].map(t=>`<option ${a&&a.entryType===t?'selected':''}>${t}</option>`).join('')}
+      </select></div>
+      <div class="form-group"><label>Admission Mode</label><select id="f-amode">
+        ${['Government','Management'].map(m=>`<option ${a&&a.admissionMode===m?'selected':''}>${m}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label>Qualifying Exam</label><input id="f-aqual" value="${a?a.qualExam:''}" placeholder="PUC / 12th"></div>
+      <div class="form-group"><label>Marks / Percentile</label><input id="f-amarks" type="number" value="${a?a.marks:''}" placeholder="95.5"></div>
+      <div class="form-group"><label>Allotment Number</label><input id="f-aallot" value="${a?a.allotmentNumber:''}" placeholder="GOV-KCET-2026-XXXX"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>State</label><input id="f-astate" value="${a?a.state:''}" placeholder="Karnataka"></div>
+      <div class="form-group"><label>Document Status</label><select id="f-adoc">
+        ${['Pending','Submitted','Verified'].map(s=>`<option ${a&&a.docStatus===s?'selected':''}>${s}</option>`).join('')}
+      </select></div>
+    </div>
+  `,[{label:a?'Save Changes':'Add Applicant',cls:'btn-primary',fn:()=>{
+    const name=v('f-aname'),email=v('f-aemail'),mobile=v('f-amobile'),progId=v('f-aprog'),cat=v('f-acat');
+    if(!name||!email||!mobile||!progId||!cat){toast('Fill all required fields','error');return;}
+    const data={name,dob:v('f-adob'),email,mobile,gender:v('f-agender'),category:cat,programId:progId,
+      quotaType:v('f-aquota'),entryType:v('f-aentry'),admissionMode:v('f-amode'),
+      qualExam:v('f-aqual'),marks:v('f-amarks'),allotmentNumber:v('f-aallot'),
+      state:v('f-astate'),docStatus:v('f-adoc')};
+    if(a)Object.assign(a,data);
+    else state.applicants.push({id:uid(),...data,createdAt:new Date().toISOString()});
+    save();closeModal();renderApplicants();toast(a?'Applicant updated':'Applicant added','success');
+  }}]);
+}
+
+function viewApplicant(id){
+  const a=state.applicants.find(x=>x.id===id);
+  if(!a) return;
+  const prog=state.programs.find(p=>p.id===a.programId);
+  const adm=state.admissions.find(x=>x.applicantId===a.id);
+  openModal('Applicant Details',`
+    <div class="grid-2 mb-16">
+      <div><div class="text-xs">Full Name</div><div style="font-size:.9rem;font-weight:500;margin-top:3px">${a.name}</div></div>
+      <div><div class="text-xs">Date of Birth</div><div style="font-size:.9rem;margin-top:3px">${a.dob||'—'}</div></div>
+      <div><div class="text-xs">Email</div><div style="font-size:.9rem;margin-top:3px">${a.email}</div></div>
+      <div><div class="text-xs">Mobile</div><div style="font-size:.9rem;margin-top:3px">${a.mobile}</div></div>
+      <div><div class="text-xs">Category</div><div style="margin-top:3px"><span class="badge badge-blue">${a.category}</span></div></div>
+      <div><div class="text-xs">Gender</div><div style="font-size:.9rem;margin-top:3px">${a.gender||'—'}</div></div>
+      <div><div class="text-xs">Program</div><div style="font-size:.9rem;margin-top:3px">${prog?prog.name:'—'}</div></div>
+      <div><div class="text-xs">Quota</div><div style="margin-top:3px"><span class="badge badge-yellow">${a.quotaType||'—'}</span></div></div>
+      <div><div class="text-xs">Allotment No.</div><div class="mono" style="margin-top:3px">${a.allotmentNumber||'—'}</div></div>
+      <div><div class="text-xs">Qualifying Marks</div><div style="font-size:.9rem;margin-top:3px">${a.marks||'—'}</div></div>
+    </div>
+    <hr class="divider">
+    <div class="grid-2">
+      <div><div class="text-xs">Document Status</div><div style="margin-top:4px"><span class="badge badge-${a.docStatus==='Verified'?'green':a.docStatus==='Submitted'?'yellow':'red'}">${a.docStatus}</span></div></div>
+      <div><div class="text-xs">Admission Number</div><div class="mono" style="margin-top:4px">${adm?adm.admissionNumber||'Pending':'Not admitted'}</div></div>
+    </div>
+  `,[{label:'Update Docs → Verified',cls:'btn-success',fn:()=>{a.docStatus='Verified';save();closeModal();renderApplicants();toast('Documents marked verified','success');}}]);
+}
+
+// ===== SEAT ALLOCATION =====
+function renderAllocate(){
+  if(role==='management'){document.getElementById('content-area').innerHTML=`<div class="alert alert-error">🚫 Access denied.</div>`;return;}
+
+  // List pending (not yet admitted) applicants
+  const allocated=new Set(state.admissions.map(a=>a.applicantId));
+  const pending=state.applicants.filter(a=>!allocated.has(a.id));
+
+  let rows='';
+  if(pending.length===0){
+    rows=`<tr><td colspan="7"><div class="empty-state"><div class="icon">🎉</div><p>All applicants have been processed</p></div></td></tr>`;
+  } else {
+    pending.forEach(a=>{
+      const prog=state.programs.find(p=>p.id===a.programId);
+      const q=getQuota(a.programId,a.quotaType);
+      const available=quotaAvailable(a.programId,a.quotaType);
+      rows+=`<tr>
+        <td><strong>${a.name}</strong></td>
+        <td>${prog?prog.name:'—'}</td>
+        <td><span class="badge badge-${a.quotaType==='Management'?'blue':a.quotaType==='KCET'?'green':'yellow'}">${a.quotaType||'—'}</span></td>
+        <td><span class="badge badge-${a.docStatus==='Verified'?'green':a.docStatus==='Submitted'?'yellow':'red'}">${a.docStatus}</span></td>
+        <td>
+          ${q?`<span class="${available?'badge-green':'badge-red'} badge">${q.filled}/${q.total} ${available?'✓ Available':'✗ Full'}</span>`:`<span class="badge badge-gray">No quota</span>`}
+        </td>
+        <td>
+          ${available?
+            `<button class="btn btn-sm btn-primary" onclick="allocateSeat('${a.id}')">Allocate Seat</button>`:
+            `<button class="btn btn-sm btn-danger" disabled style="opacity:.5;cursor:not-allowed">Quota Full</button>`
+          }
+        </td>
+      </tr>`;
+    });
+  }
+
+  document.getElementById('content-area').innerHTML=`
+    <div class="alert alert-info">💡 Seats are allocated per quota. Allocation is blocked when quota is full. Fee must be paid before confirmation.</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Applicant</th><th>Program</th><th>Quota</th><th>Documents</th><th>Seat Status</th><th>Action</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+function allocateSeat(applicantId){
+  const a=state.applicants.find(x=>x.id===applicantId);
+  if(!a){toast('Applicant not found','error');return;}
+  const prog=state.programs.find(p=>p.id===a.programId);
+  if(!prog){toast('Program not found','error');return;}
+  if(!quotaAvailable(a.programId,a.quotaType)){toast('Quota is full! Cannot allocate seat.','error');return;}
+
+  openModal('Confirm Seat Allocation',`
+    <div class="alert alert-warn">⚠️ You are about to lock a seat for this applicant. This action will decrement the quota counter.</div>
+    <div class="grid-2" style="gap:12px;margin-top:12px">
+      <div><div class="text-xs">Applicant</div><div style="font-weight:500;margin-top:2px">${a.name}</div></div>
+      <div><div class="text-xs">Program</div><div style="font-weight:500;margin-top:2px">${prog.name}</div></div>
+      <div><div class="text-xs">Quota</div><div style="margin-top:2px"><span class="badge badge-yellow">${a.quotaType}</span></div></div>
+      <div><div class="text-xs">Document Status</div><div style="margin-top:2px"><span class="badge badge-${a.docStatus==='Verified'?'green':a.docStatus==='Submitted'?'yellow':'red'}">${a.docStatus}</span></div></div>
+    </div>
+    ${a.docStatus!=='Verified'?`<div class="alert alert-warn" style="margin-top:12px">⚠️ Documents not yet verified. Seat can be allocated but admission cannot be confirmed until documents are verified and fee is paid.</div>`:''}
+    <div class="form-row cols-1" style="margin-top:16px">
+      <div class="form-group"><label>Initial Fee Status</label><select id="f-fee">
+        <option value="Pending">Pending</option>
+        <option value="Paid">Paid</option>
+      </select></div>
+    </div>
+  `,[{label:'Lock Seat & Proceed',cls:'btn-primary',fn:()=>{
+    const q=getQuota(a.programId,a.quotaType);
+    q.filled++;
+    const admRec={
+      id:uid(),applicantId,programId:a.programId,quotaType:a.quotaType,
+      feeStatus:v('f-fee'),seatLockedAt:new Date().toISOString(),
+      admissionNumber:null,confirmed:false
+    };
+    state.admissions.push(admRec);
+    save();closeModal();renderAllocate();
+    toast(`Seat locked for ${a.name}`,'success');
+  }}]);
+}
+
+// ===== CONFIRMATIONS =====
+function renderConfirmations(){
+  if(role==='management'){document.getElementById('content-area').innerHTML=`<div class="alert alert-error">🚫 Access denied.</div>`;return;}
+
+  let rows='';
+  if(state.admissions.length===0){
+    rows=`<tr><td colspan="8"><div class="empty-state"><div class="icon">📋</div><p>No seat allocations yet</p></div></td></tr>`;
+  } else {
+    state.admissions.forEach(adm=>{
+      const a=state.applicants.find(x=>x.id===adm.applicantId);
+      const prog=state.programs.find(p=>p.id===adm.programId);
+      const canConfirm = !adm.confirmed && adm.feeStatus==='Paid' && (a&&a.docStatus==='Verified');
+      rows+=`<tr>
+        <td>${a?a.name:'—'}</td>
+        <td>${prog?prog.name:'—'}</td>
+        <td><span class="badge badge-${adm.quotaType==='Management'?'blue':adm.quotaType==='KCET'?'green':'yellow'}">${adm.quotaType}</span></td>
+        <td>
+          <span class="badge badge-${adm.feeStatus==='Paid'?'green':'red'}">${adm.feeStatus}</span>
+          ${!adm.confirmed&&adm.feeStatus!=='Paid'?`<button class="btn btn-sm btn-success" style="margin-left:6px" onclick="markFeePaid('${adm.id}')">Mark Paid</button>`:''}
+        </td>
+        <td><span class="badge badge-${a&&a.docStatus==='Verified'?'green':a&&a.docStatus==='Submitted'?'yellow':'red'}">${a?a.docStatus:'—'}</span></td>
+        <td>${adm.confirmed?`<span class="badge badge-green">✓ Confirmed</span>`:`<span class="badge badge-gray">Pending</span>`}</td>
+        <td>${adm.admissionNumber?`<span class="mono">${adm.admissionNumber}</span>`:'—'}</td>
+        <td>
+          ${canConfirm?`<button class="btn btn-sm btn-primary" onclick="confirmAdmission('${adm.id}')">Confirm & Generate No.</button>`:''}
+          ${adm.confirmed?`<button class="btn btn-sm btn-secondary" onclick="printAdmission('${adm.id}')">Print</button>`:''}
+          ${!adm.confirmed&&(!canConfirm)?`<span class="text-xs" style="color:var(--danger)">${adm.feeStatus!=='Paid'?'Fee pending':a&&a.docStatus!=='Verified'?'Docs not verified':'—'}</span>`:''}
+        </td>
+      </tr>`;
+    });
+  }
+
+  document.getElementById('content-area').innerHTML=`
+    <div class="alert alert-info">✅ Admission is confirmed only after fee is Paid AND documents are Verified. Admission number is generated once and is immutable.</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Applicant</th><th>Program</th><th>Quota</th><th>Fee</th><th>Documents</th><th>Status</th><th>Admission No.</th><th>Actions</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+function markFeePaid(admId){
+  const adm=state.admissions.find(x=>x.id===admId);
+  if(adm){adm.feeStatus='Paid';save();renderConfirmations();toast('Fee marked as paid','success');}
+}
+
+function confirmAdmission(admId){
+  const adm=state.admissions.find(x=>x.id===admId);
+  if(!adm){toast('Record not found','error');return;}
+  if(adm.confirmed){toast('Already confirmed','error');return;}
+  if(adm.feeStatus!=='Paid'){toast('Fee must be paid before confirmation','error');return;}
+  const a=state.applicants.find(x=>x.id===adm.applicantId);
+  if(!a||a.docStatus!=='Verified'){toast('Documents must be verified before confirmation','error');return;}
+
+  const admNo = genAdmissionNumber(adm.programId, adm.quotaType);
+  if(!admNo){toast('Could not generate admission number','error');return;}
+
+  adm.admissionNumber = admNo;
+  adm.confirmed = true;
+  adm.confirmedAt = new Date().toISOString();
+  save();
+
+  openModal('🎉 Admission Confirmed!',`
+    <div class="alert alert-success">Admission has been successfully confirmed.</div>
+    <div class="admission-number-box">
+      <div class="label">Admission Number</div>
+      <div class="number">${admNo}</div>
+    </div>
+    <div class="grid-2" style="gap:12px;margin-top:12px">
+      <div><div class="text-xs">Student</div><div style="font-weight:500;margin-top:2px">${a.name}</div></div>
+      <div><div class="text-xs">Confirmed At</div><div style="font-size:.82rem;margin-top:2px">${new Date().toLocaleString()}</div></div>
+    </div>
+    <div class="alert alert-warn" style="margin-top:12px">⚠️ This admission number is unique and immutable. Please note it for records.</div>
+  `,[{label:'Done',cls:'btn-primary',fn:()=>{closeModal();renderConfirmations();}}]);
+
+  toast(`Admission confirmed: ${admNo}`,'success');
+}
+
+function printAdmission(admId){
+  const adm=state.admissions.find(x=>x.id===admId);
+  const a=state.applicants.find(x=>x.id===adm.applicantId);
+  const prog=state.programs.find(p=>p.id===adm.programId);
+  openModal('Admission Slip',`
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--accent)">EduMerge</div>
+      <div style="font-size:.8rem;color:var(--text3)">Admission Confirmation Slip</div>
+    </div>
+    <div class="admission-number-box">
+      <div class="label">Admission Number</div>
+      <div class="number">${adm.admissionNumber}</div>
+    </div>
+    <div class="grid-2" style="gap:10px;margin-top:12px">
+      <div><div class="text-xs">Student Name</div><div style="font-weight:500">${a?a.name:'—'}</div></div>
+      <div><div class="text-xs">Program</div><div>${prog?prog.name:'—'}</div></div>
+      <div><div class="text-xs">Quota</div><div><span class="badge badge-yellow">${adm.quotaType}</span></div></div>
+      <div><div class="text-xs">Fee Status</div><div><span class="badge badge-green">${adm.feeStatus}</span></div></div>
+      <div><div class="text-xs">Confirmed On</div><div>${adm.confirmedAt?new Date(adm.confirmedAt).toLocaleDateString():'—'}</div></div>
+      <div><div class="text-xs">Category</div><div>${a?a.category:'—'}</div></div>
+    </div>
+  `,[]);
+}
+
+// ===== GENERIC HELPERS =====
+function v(id){const el=document.getElementById(id);return el?el.value:'';}
+
+function deleteItem(key,id){
+  if(!confirm('Delete this item? This cannot be undone.')) return;
+  state[key]=state[key].filter(x=>x.id!==id);
+  save();
+  const fn={institutions:renderInstitutions,campuses:renderCampuses,departments:renderDepartments,programs:renderPrograms,academicYears:renderAcademicYears}[key];
+  if(fn)fn();
+  toast('Deleted successfully','success');
+}
+
+function openModal(title,body,buttons=[]){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  const footer=document.getElementById('modal-footer');
+  footer.innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>`;
+  buttons.forEach(b=>{
+    const btn=document.createElement('button');
+    btn.className=`btn ${b.cls||'btn-secondary'}`;
+    btn.textContent=b.label;
+    btn.onclick=b.fn;
+    footer.appendChild(btn);
+  });
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('modal-overlay'))closeModal();});
+
+// ===== SEED DATA =====
+function seedDemo(){
+  if(state.institutions.length>0) return;
+  const instId=uid(),campId=uid(),deptId1=uid(),deptId2=uid(),yearId=uid(),prog1=uid(),prog2=uid();
+  state.institutions.push({id:instId,name:'RV College of Engineering',code:'RVCE',type:'Autonomous College',city:'Bengaluru',address:'Mysuru Road, Bengaluru - 560059'});
+  state.campuses.push({id:campId,name:'Main Campus',institutionId:instId,city:'Bengaluru',pincode:'560059'});
+  state.departments.push({id:deptId1,name:'Computer Science',code:'CSE',institutionId:instId,head:'Dr. Ramesh Kumar'});
+  state.departments.push({id:deptId2,name:'Electronics & Communication',code:'ECE',institutionId:instId,head:'Dr. Priya Singh'});
+  state.academicYears.push({id:yearId,name:'2025-26',startDate:'2025-08-01',endDate:'2026-05-31',active:true});
+  state.programs.push({id:prog1,name:'B.Tech CSE',institutionId:instId,departmentId:deptId1,academicYearId:yearId,courseType:'UG',entryType:'Regular',duration:4});
+  state.programs.push({id:prog2,name:'B.Tech ECE',institutionId:instId,departmentId:deptId2,academicYearId:yearId,courseType:'UG',entryType:'Regular',duration:4});
+  state.quotaMatrix.push({id:uid(),programId:prog1,quotaType:'KCET',total:60,filled:12});
+  state.quotaMatrix.push({id:uid(),programId:prog1,quotaType:'COMEDK',total:20,filled:5});
+  state.quotaMatrix.push({id:uid(),programId:prog1,quotaType:'Management',total:20,filled:8});
+  state.quotaMatrix.push({id:uid(),programId:prog2,quotaType:'KCET',total:60,filled:20});
+  state.quotaMatrix.push({id:uid(),programId:prog2,quotaType:'COMEDK',total:20,filled:10});
+  state.quotaMatrix.push({id:uid(),programId:prog2,quotaType:'Management',total:20,filled:3});
+  const ap1=uid(),ap2=uid(),ap3=uid();
+  state.applicants.push({id:ap1,name:'Arjun Sharma',dob:'2007-03-15',email:'arjun@email.com',mobile:'9876543210',gender:'Male',category:'GM',programId:prog1,quotaType:'KCET',entryType:'Regular',admissionMode:'Government',qualExam:'PUC',marks:'97.8',allotmentNumber:'KCET-2025-CSE-0042',state:'Karnataka',docStatus:'Verified',createdAt:new Date().toISOString()});
+  state.applicants.push({id:ap2,name:'Priya Nair',dob:'2007-06-20',email:'priya@email.com',mobile:'9876543211',gender:'Female',category:'OBC',programId:prog1,quotaType:'Management',entryType:'Regular',admissionMode:'Management',qualExam:'PUC',marks:'88.5',allotmentNumber:'',state:'Kerala',docStatus:'Pending',createdAt:new Date().toISOString()});
+  state.applicants.push({id:ap3,name:'Rohan Gupta',dob:'2007-01-10',email:'rohan@email.com',mobile:'9876543212',gender:'Male',category:'GM',programId:prog2,quotaType:'COMEDK',entryType:'Regular',admissionMode:'Government',qualExam:'PUC',marks:'92.3',allotmentNumber:'COMEDK-2025-ECE-0018',state:'Rajasthan',docStatus:'Submitted',createdAt:new Date().toISOString()});
+  const admId=uid();
+  state.admissions.push({id:admId,applicantId:ap1,programId:prog1,quotaType:'KCET',feeStatus:'Paid',seatLockedAt:new Date().toISOString(),admissionNumber:'RVCE/2025/UG/CSE/KCET/0001',confirmed:true,confirmedAt:new Date().toISOString()});
+  save();
+}
+
+// ===== INIT =====
+load();
+seedDemo();
+buildNav();
+renderSection('dashboard');
+</script>
+</body>
+</html>
